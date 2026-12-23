@@ -22,10 +22,16 @@ public class BackupService {
 
     private final AppPaths appPaths;
     private final DatabaseManager databaseManager;
+    private final TeamAssignmentService teamAssignmentService;
 
     public BackupService(AppPaths appPaths, DatabaseManager databaseManager) {
+        this(appPaths, databaseManager, null);
+    }
+
+    public BackupService(AppPaths appPaths, DatabaseManager databaseManager, TeamAssignmentService teamAssignmentService) {
         this.appPaths = appPaths;
         this.databaseManager = databaseManager;
+        this.teamAssignmentService = teamAssignmentService;
     }
 
     public Path backup() {
@@ -52,6 +58,9 @@ public class BackupService {
             databaseManager.checkpoint();
             Files.copy(backupFile, databaseManager.databaseFile(), StandardCopyOption.REPLACE_EXISTING);
             databaseManager.migrate();
+            if (teamAssignmentService != null) {
+                teamAssignmentService.rebalanceIfNeeded();
+            }
             LOGGER.info("Database restored from {}", backupFile);
         } catch (IOException exception) {
             throw new IllegalStateException("Unable to restore the YouthCampRegistrationApp database.", exception);

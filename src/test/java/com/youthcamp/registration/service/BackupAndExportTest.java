@@ -5,6 +5,7 @@ import com.youthcamp.registration.db.DatabaseManager;
 import com.youthcamp.registration.model.ParticipantDraft;
 import com.youthcamp.registration.model.Sex;
 import com.youthcamp.registration.repository.ParticipantRepository;
+import com.youthcamp.registration.repository.TeamRepository;
 import com.youthcamp.registration.util.CsvWriter;
 import com.youthcamp.registration.validation.ParticipantValidator;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,7 +33,7 @@ class BackupAndExportTest {
         paths = new AppPaths(tempDir.resolve("YouthCampRegistrationApp"));
         databaseManager = new DatabaseManager(paths);
         databaseManager.initialize();
-        participantService = new ParticipantService(new ParticipantRepository(databaseManager), new ParticipantValidator());
+        participantService = service(databaseManager);
         backupService = new BackupService(paths, databaseManager);
     }
 
@@ -46,7 +47,7 @@ class BackupAndExportTest {
         assertEquals(2, participantService.findAll().size());
 
         backupService.restore(backup);
-        ParticipantService restored = new ParticipantService(new ParticipantRepository(databaseManager), new ParticipantValidator());
+        ParticipantService restored = service(databaseManager);
         assertEquals(1, restored.findAll().size());
         assertEquals("Juan Dela Cruz", restored.findAll().getFirst().fullName());
     }
@@ -57,7 +58,18 @@ class BackupAndExportTest {
         Path csv = tempDir.resolve("participants.csv");
         CsvWriter.writeParticipants(csv, participantService.findAll());
         String content = Files.readString(csv);
-        assertTrue(content.startsWith("Participant ID,Full Name,Age,Sex,Contact Number,Basketball,Volleyball,Chess,Registration Date"));
+        assertTrue(content.startsWith("Participant ID,Full Name,Age,Sex,Contact Number,Basketball,Volleyball,Chess,Registration Date,Team"));
         assertTrue(content.contains("YC-000001,Juan Dela Cruz,15,Male,09171234567,Yes,,No,"));
+        assertTrue(content.contains("Team "));
+    }
+
+    private static ParticipantService service(DatabaseManager databaseManager) {
+        ParticipantRepository participantRepository = new ParticipantRepository(databaseManager);
+        TeamAssignmentService assignmentService = new TeamAssignmentService(
+                databaseManager,
+                participantRepository,
+                new TeamRepository(databaseManager)
+        );
+        return new ParticipantService(databaseManager, participantRepository, new ParticipantValidator(), assignmentService);
     }
 }

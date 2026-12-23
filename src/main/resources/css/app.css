@@ -599,3 +599,32 @@
 .separator *.line {
     -fx-border-color: -yc-border;
 }
+
+.team-chip,
+.team-chip.button,
+.team-chip.toggle-button {
+    -fx-background-color: -yc-surface-muted;
+    -fx-text-fill: -yc-text;
+    -fx-font-size: 12.5px;
+    -fx-padding: 8 12 8 12;
+    -fx-background-radius: 10px;
+    -fx-border-color: -yc-border;
+    -fx-border-radius: 10px;
+    -fx-cursor: hand;
+}
+
+.team-chip:hover {
+    -fx-background-color: -yc-nav-hover;
+}
+
+.team-chip:selected,
+.team-chip:selected:hover,
+.toggle-button.team-chip:selected,
+.toggle-button.team-chip:selected:hover,
+.team-chip-active,
+.team-chip-active:hover {
+    -fx-background-color: -yc-nav-active;
+    -fx-text-fill: -yc-nav-active-text;
+    -fx-border-color: -yc-accent;
+    -fx-font-weight: bold;
+}

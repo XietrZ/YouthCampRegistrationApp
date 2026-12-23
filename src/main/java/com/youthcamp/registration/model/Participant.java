@@ -13,7 +13,9 @@ public record Participant(
         Boolean basketball,
         Boolean volleyball,
         Boolean chess,
-        LocalDate registrationDate
+        LocalDate registrationDate,
+        Long teamId,
+        String teamName
 ) {
     public Participant {
         Objects.requireNonNull(participantId, "participantId");
@@ -34,6 +36,10 @@ public record Participant(
 
     public String chessLabel() {
         return sportLabel(chess);
+    }
+
+    public String teamLabel() {
+        return teamName == null || teamName.isBlank() ? "—" : teamName;
     }
 
     private static String sportLabel(Boolean value) {

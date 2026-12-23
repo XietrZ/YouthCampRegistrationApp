@@ -42,6 +42,28 @@ public final class DatabaseManager {
                 .migrate();
     }
 
+    public <T> T inTransaction(SqlWork<T> work) {
+        try (Connection connection = getConnection()) {
+            boolean previousAutoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
+            try {
+                T result = work.execute(connection);
+                connection.commit();
+                return result;
+            } catch (Exception exception) {
+                connection.rollback();
+                if (exception instanceof RuntimeException runtimeException) {
+                    throw runtimeException;
+                }
+                throw new IllegalStateException("Unable to complete the database transaction.", exception);
+            } finally {
+                connection.setAutoCommit(previousAutoCommit);
+            }
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to complete the database transaction.", exception);
+        }
+    }
+
     public Connection getConnection() throws SQLException {
         Connection connection = DriverManager.getConnection(jdbcUrl);
         try (Statement statement = connection.createStatement()) {
@@ -66,5 +88,10 @@ public final class DatabaseManager {
 
     public String jdbcUrl() {
         return jdbcUrl;
+    }
+
+    @FunctionalInterface
+    public interface SqlWork<T> {
+        T execute(Connection connection) throws Exception;
     }
 }

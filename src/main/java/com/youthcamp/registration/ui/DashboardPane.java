@@ -57,7 +57,7 @@ public class DashboardPane extends VBox {
 
         Label recentTitle = new Label("Recent Registrations");
         recentTitle.getStyleClass().add("section-title");
-        Label recentCaption = new Label("Latest participant records saved in the local database.");
+        Label recentCaption = new Label("Latest participant records saved in the local database. Participants are assigned across 12 teams.");
         recentCaption.getStyleClass().add("section-caption");
         VBox tableCard = new VBox(12, recentTitle, recentCaption, tableHost);
         tableCard.getStyleClass().add("card");
@@ -109,6 +109,7 @@ public class DashboardPane extends VBox {
                 column("Full Name", Participant::fullName),
                 column("Sex", participant -> participant.sex().displayName()),
                 column("Age", participant -> Integer.toString(participant.age())),
+                column("Team", Participant::teamLabel),
                 column("Registered", participant -> participant.registrationDate().toString())
         );
     }

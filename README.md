@@ -33,10 +33,12 @@
 5. Edit Participant
 6. Delete Participant
 7. Sports Participation Statistics
-8. Export Participants to CSV
-9. Database Backup
-10. Database Restore
-11. Application Settings
+8. Teams
+9. Export Participants to CSV
+10. Database Backup
+11. Database Restore
+12. Application Settings
+13. Light and Dark mode
 
 ## Participant fields
 
@@ -49,12 +51,17 @@
 7. Knows How to Play Volleyball (Female only)
 8. Knows How to Play Chess (Everyone)
 9. Registration Date (automatic)
+10. Assigned Team (`Team 1` through `Team 12`)
 
 ## Sports rules
 
 - Male participants answer Basketball and Chess. Volleyball is hidden and stored as `NULL`.
 - Female participants answer Volleyball and Chess. Basketball is hidden and stored as `NULL`.
 - These rules are enforced in both the JavaFX UI and the service layer.
+
+## Team assignment
+
+After registration, edit, delete, and startup, participants are automatically assigned across 12 teams. Team names are stored in the database as `Team 1` through `Team 12` so they can be renamed later. Assignment keeps team size and Basketball, Volleyball, and Chess Yes counts as even as possible.
 
 ## Data locations
 

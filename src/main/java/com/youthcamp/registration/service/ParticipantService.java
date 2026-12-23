@@ -1,6 +1,7 @@
 package com.youthcamp.registration.service;
 
 import com.youthcamp.registration.config.AppConstants;
+import com.youthcamp.registration.db.DatabaseManager;
 import com.youthcamp.registration.model.Participant;
 import com.youthcamp.registration.model.ParticipantDraft;
 import com.youthcamp.registration.repository.ParticipantRepository;
@@ -16,62 +17,87 @@ public class ParticipantService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ParticipantService.class);
 
+    private final DatabaseManager databaseManager;
     private final ParticipantRepository participantRepository;
     private final ParticipantValidator validator;
+    private final TeamAssignmentService teamAssignmentService;
 
-    public ParticipantService(ParticipantRepository participantRepository, ParticipantValidator validator) {
+    public ParticipantService(
+            DatabaseManager databaseManager,
+            ParticipantRepository participantRepository,
+            ParticipantValidator validator,
+            TeamAssignmentService teamAssignmentService
+    ) {
+        this.databaseManager = databaseManager;
         this.participantRepository = participantRepository;
         this.validator = validator;
+        this.teamAssignmentService = teamAssignmentService;
     }
 
     public Participant register(ParticipantDraft draft) {
         validator.validate(draft);
         ParticipantDraft normalized = validator.normalize(draft);
-        String participantId = nextParticipantId();
-        Participant participant = new Participant(
-                null,
-                participantId,
-                normalized.fullName(),
-                normalized.age(),
-                normalized.sex(),
-                normalized.contactNumber(),
-                normalized.basketball(),
-                normalized.volleyball(),
-                normalized.chess(),
-                LocalDate.now()
-        );
-        Participant saved = participantRepository.insert(participant);
-        LOGGER.info("Registered participant {}", saved.participantId());
-        return saved;
+        return databaseManager.inTransaction(connection -> {
+            String participantId = nextParticipantId(participantRepository.nextSequence(connection));
+            Participant participant = new Participant(
+                    null,
+                    participantId,
+                    normalized.fullName(),
+                    normalized.age(),
+                    normalized.sex(),
+                    normalized.contactNumber(),
+                    normalized.basketball(),
+                    normalized.volleyball(),
+                    normalized.chess(),
+                    LocalDate.now(),
+                    null,
+                    null
+            );
+            Participant saved = participantRepository.insert(connection, participant);
+            teamAssignmentService.rebalance(connection);
+            Participant assigned = participantRepository.findById(connection, saved.id()).orElseThrow();
+            LOGGER.info("Registered participant {} on {}", assigned.participantId(), assigned.teamLabel());
+            return assigned;
+        });
     }
 
     public Participant update(long id, ParticipantDraft draft) {
-        Participant existing = participantRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Participant was not found."));
         validator.validate(draft);
         ParticipantDraft normalized = validator.normalize(draft);
-        Participant updated = new Participant(
-                existing.id(),
-                existing.participantId(),
-                normalized.fullName(),
-                normalized.age(),
-                normalized.sex(),
-                normalized.contactNumber(),
-                normalized.basketball(),
-                normalized.volleyball(),
-                normalized.chess(),
-                existing.registrationDate()
-        );
-        Participant saved = participantRepository.update(updated);
-        LOGGER.info("Updated participant {}", saved.participantId());
-        return saved;
+        return databaseManager.inTransaction(connection -> {
+            Participant existing = participantRepository.findById(connection, id)
+                    .orElseThrow(() -> new IllegalArgumentException("Participant was not found."));
+            Participant updated = new Participant(
+                    existing.id(),
+                    existing.participantId(),
+                    normalized.fullName(),
+                    normalized.age(),
+                    normalized.sex(),
+                    normalized.contactNumber(),
+                    normalized.basketball(),
+                    normalized.volleyball(),
+                    normalized.chess(),
+                    existing.registrationDate(),
+                    existing.teamId(),
+                    existing.teamName()
+            );
+            participantRepository.update(connection, updated);
+            teamAssignmentService.rebalance(connection);
+            Participant saved = participantRepository.findById(connection, id).orElseThrow();
+            LOGGER.info("Updated participant {}", saved.participantId());
+            return saved;
+        });
     }
 
     public void delete(long id) {
-        Participant existing = participantRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Participant was not found."));
-        participantRepository.deleteById(id);
-        LOGGER.info("Deleted participant {}", existing.participantId());
+        databaseManager.inTransaction(connection -> {
+            Participant existing = participantRepository.findById(connection, id)
+                    .orElseThrow(() -> new IllegalArgumentException("Participant was not found."));
+            participantRepository.deleteById(connection, id);
+            teamAssignmentService.rebalance(connection);
+            LOGGER.info("Deleted participant {}", existing.participantId());
+            return null;
+        });
     }
 
     public List<Participant> findAll() {
@@ -91,7 +117,10 @@ public class ParticipantService {
     }
 
     String nextParticipantId() {
-        int sequence = participantRepository.nextSequence();
+        return nextParticipantId(participantRepository.nextSequence());
+    }
+
+    private static String nextParticipantId(int sequence) {
         return AppConstants.PARTICIPANT_ID_PREFIX + String.format(Locale.ROOT, "%06d", sequence);
     }
 }

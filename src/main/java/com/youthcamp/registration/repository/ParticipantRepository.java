@@ -16,6 +16,12 @@ import java.util.Optional;
 
 public class ParticipantRepository {
 
+    private static final String SELECT_PARTICIPANTS = """
+            SELECT p.*, t.name AS team_name
+              FROM participants p
+              LEFT JOIN teams t ON t.id = p.team_id
+            """;
+
     private final DatabaseManager databaseManager;
 
     public ParticipantRepository(DatabaseManager databaseManager) {
@@ -23,28 +29,41 @@ public class ParticipantRepository {
     }
 
     public Participant insert(Participant participant) {
+        try (Connection connection = databaseManager.getConnection()) {
+            return insert(connection, participant);
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to save participant.", exception);
+        }
+    }
+
+    public Participant insert(Connection connection, Participant participant) throws SQLException {
         String sql = """
                 INSERT INTO participants (
                     participant_id, full_name, age, sex, contact_number,
                     basketball, volleyball, chess, registration_date
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
-        try (Connection connection = databaseManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement statement = connection.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
             bindWritableFields(statement, participant);
             statement.executeUpdate();
             try (ResultSet keys = statement.getGeneratedKeys()) {
                 if (keys.next()) {
-                    return findById(keys.getLong(1)).orElseThrow();
+                    return findById(connection, keys.getLong(1)).orElseThrow();
                 }
             }
             throw new IllegalStateException("Participant insert did not return a generated id.");
-        } catch (SQLException exception) {
-            throw new IllegalStateException("Unable to save participant.", exception);
         }
     }
 
     public Participant update(Participant participant) {
+        try (Connection connection = databaseManager.getConnection()) {
+            return update(connection, participant);
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to update participant.", exception);
+        }
+    }
+
+    public Participant update(Connection connection, Participant participant) throws SQLException {
         String sql = """
                 UPDATE participants
                    SET full_name = ?,
@@ -57,8 +76,7 @@ public class ParticipantRepository {
                        updated_at = datetime('now', 'localtime')
                  WHERE id = ?
                 """;
-        try (Connection connection = databaseManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, participant.fullName());
             statement.setInt(2, participant.age());
             statement.setString(3, participant.sex().name());
@@ -71,25 +89,35 @@ public class ParticipantRepository {
             if (updated == 0) {
                 throw new IllegalArgumentException("Participant was not found.");
             }
-            return findById(participant.id()).orElseThrow();
-        } catch (SQLException exception) {
-            throw new IllegalStateException("Unable to update participant.", exception);
+            return findById(connection, participant.id()).orElseThrow();
         }
     }
 
     public void deleteById(long id) {
-        try (Connection connection = databaseManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement("DELETE FROM participants WHERE id = ?")) {
-            statement.setLong(1, id);
-            statement.executeUpdate();
+        try (Connection connection = databaseManager.getConnection()) {
+            deleteById(connection, id);
         } catch (SQLException exception) {
             throw new IllegalStateException("Unable to delete participant.", exception);
         }
     }
 
+    public void deleteById(Connection connection, long id) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement("DELETE FROM participants WHERE id = ?")) {
+            statement.setLong(1, id);
+            statement.executeUpdate();
+        }
+    }
+
     public Optional<Participant> findById(long id) {
-        try (Connection connection = databaseManager.getConnection();
-             PreparedStatement statement = connection.prepareStatement("SELECT * FROM participants WHERE id = ?")) {
+        try (Connection connection = databaseManager.getConnection()) {
+            return findById(connection, id);
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to load participant.", exception);
+        }
+    }
+
+    public Optional<Participant> findById(Connection connection, long id) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(SELECT_PARTICIPANTS + " WHERE p.id = ?")) {
             statement.setLong(1, id);
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
@@ -97,23 +125,28 @@ public class ParticipantRepository {
                 }
                 return Optional.empty();
             }
-        } catch (SQLException exception) {
-            throw new IllegalStateException("Unable to load participant.", exception);
         }
     }
 
     public List<Participant> findAll() {
-        return query("SELECT * FROM participants ORDER BY registration_date DESC, id DESC");
+        return query(SELECT_PARTICIPANTS + " ORDER BY p.registration_date DESC, p.id DESC");
+    }
+
+    public List<Participant> findAllById(Connection connection) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(SELECT_PARTICIPANTS + " ORDER BY p.id ASC");
+             ResultSet resultSet = statement.executeQuery()) {
+            return mapAll(resultSet);
+        }
     }
 
     public List<Participant> search(String query) {
-        String sql = """
-                SELECT * FROM participants
-                 WHERE participant_id LIKE ?
-                    OR full_name LIKE ?
-                    OR contact_number LIKE ?
-                    OR sex LIKE ?
-                 ORDER BY full_name COLLATE NOCASE, id
+        String sql = SELECT_PARTICIPANTS + """
+                 WHERE p.participant_id LIKE ?
+                    OR p.full_name LIKE ?
+                    OR p.contact_number LIKE ?
+                    OR p.sex LIKE ?
+                    OR IFNULL(t.name, '') LIKE ?
+                 ORDER BY p.full_name COLLATE NOCASE, p.id
                 """;
         String pattern = "%" + query.trim() + "%";
         try (Connection connection = databaseManager.getConnection();
@@ -122,6 +155,7 @@ public class ParticipantRepository {
             statement.setString(2, pattern);
             statement.setString(3, pattern);
             statement.setString(4, pattern);
+            statement.setString(5, pattern);
             try (ResultSet resultSet = statement.executeQuery()) {
                 return mapAll(resultSet);
             }
@@ -133,13 +167,42 @@ public class ParticipantRepository {
     public List<Participant> findRecent(int limit) {
         try (Connection connection = databaseManager.getConnection();
              PreparedStatement statement = connection.prepareStatement(
-                     "SELECT * FROM participants ORDER BY id DESC LIMIT ?")) {
+                     SELECT_PARTICIPANTS + " ORDER BY p.id DESC LIMIT ?")) {
             statement.setInt(1, limit);
             try (ResultSet resultSet = statement.executeQuery()) {
                 return mapAll(resultSet);
             }
         } catch (SQLException exception) {
             throw new IllegalStateException("Unable to load recent participants.", exception);
+        }
+    }
+
+    public List<Participant> findByTeamId(long teamId) {
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                     SELECT_PARTICIPANTS + " WHERE p.team_id = ? ORDER BY p.full_name COLLATE NOCASE, p.id")) {
+            statement.setLong(1, teamId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return mapAll(resultSet);
+            }
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to load team members.", exception);
+        }
+    }
+
+    public int countUnassigned() {
+        return count("SELECT COUNT(*) FROM participants WHERE team_id IS NULL");
+    }
+
+    public void updateTeamAssignments(Connection connection, java.util.Map<Long, Long> assignments) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE participants SET team_id = ?, updated_at = datetime('now', 'localtime') WHERE id = ?")) {
+            for (var entry : assignments.entrySet()) {
+                statement.setLong(1, entry.getValue());
+                statement.setLong(2, entry.getKey());
+                statement.addBatch();
+            }
+            statement.executeBatch();
         }
     }
 
@@ -156,6 +219,15 @@ public class ParticipantRepository {
             return resultSet.getInt(1);
         } catch (SQLException exception) {
             throw new IllegalStateException("Unable to generate the next participant ID.", exception);
+        }
+    }
+
+    public int nextSequence(Connection connection) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT COALESCE(MAX(id), 0) + 1 FROM participants");
+             ResultSet resultSet = statement.executeQuery()) {
+            resultSet.next();
+            return resultSet.getInt(1);
         }
     }
 
@@ -254,6 +326,8 @@ public class ParticipantRepository {
     }
 
     private static Participant map(ResultSet resultSet) throws SQLException {
+        long teamId = resultSet.getLong("team_id");
+        Long assignedTeamId = resultSet.wasNull() ? null : teamId;
         return new Participant(
                 resultSet.getLong("id"),
                 resultSet.getString("participant_id"),
@@ -264,7 +338,9 @@ public class ParticipantRepository {
                 readNullableBoolean(resultSet, "basketball"),
                 readNullableBoolean(resultSet, "volleyball"),
                 resultSet.getInt("chess") == 1,
-                LocalDate.parse(resultSet.getString("registration_date"))
+                LocalDate.parse(resultSet.getString("registration_date")),
+                assignedTeamId,
+                resultSet.getString("team_name")
         );
     }
 

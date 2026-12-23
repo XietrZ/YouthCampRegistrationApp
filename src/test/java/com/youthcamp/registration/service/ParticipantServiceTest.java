@@ -6,6 +6,7 @@ import com.youthcamp.registration.model.Participant;
 import com.youthcamp.registration.model.ParticipantDraft;
 import com.youthcamp.registration.model.Sex;
 import com.youthcamp.registration.repository.ParticipantRepository;
+import com.youthcamp.registration.repository.TeamRepository;
 import com.youthcamp.registration.validation.ParticipantValidator;
 import com.youthcamp.registration.validation.ValidationException;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,7 +37,18 @@ class ParticipantServiceTest {
         AppPaths paths = new AppPaths(tempDir.resolve("YouthCampRegistrationApp"));
         databaseManager = new DatabaseManager(paths);
         databaseManager.initialize();
-        participantService = new ParticipantService(new ParticipantRepository(databaseManager), new ParticipantValidator());
+        ParticipantRepository participantRepository = new ParticipantRepository(databaseManager);
+        TeamAssignmentService teamAssignmentService = new TeamAssignmentService(
+                databaseManager,
+                participantRepository,
+                new TeamRepository(databaseManager)
+        );
+        participantService = new ParticipantService(
+                databaseManager,
+                participantRepository,
+                new ParticipantValidator(),
+                teamAssignmentService
+        );
     }
 
     @Test
@@ -49,6 +61,8 @@ class ParticipantServiceTest {
         assertEquals(Boolean.TRUE, saved.basketball());
         assertNull(saved.volleyball());
         assertEquals(Boolean.FALSE, saved.chess());
+        assertNotNull(saved.teamId());
+        assertTrue(saved.teamName().startsWith("Team "));
 
         try (Connection connection = databaseManager.getConnection();
              ResultSet resultSet = connection.createStatement().executeQuery(
@@ -67,6 +81,8 @@ class ParticipantServiceTest {
         assertEquals("YC-000001", saved.participantId());
         assertNull(saved.basketball());
         assertEquals(Boolean.TRUE, saved.volleyball());
+        assertNotNull(saved.teamId());
+        assertTrue(saved.teamName().startsWith("Team "));
     }
 
     @Test
@@ -99,6 +115,7 @@ class ParticipantServiceTest {
         assertEquals(1, participantService.search("Maria").size());
         assertEquals(1, participantService.search("YC-000001").size());
         assertEquals(2, participantService.search("").size());
+        assertEquals(1, participantService.search(participantService.search("Maria").getFirst().teamName()).size());
         assertNotNull(participantService.findAll().getFirst().participantId());
     }
 }

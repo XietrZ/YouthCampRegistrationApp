@@ -70,7 +70,7 @@ public class ParticipantsPane extends VBox {
                 "View, search, edit, delete, and export registered participants."
         );
 
-        searchField.setPromptText("Search by ID, name, contact number, or sex");
+        searchField.setPromptText("Search by ID, name, contact number, sex, or team");
         searchField.textProperty().addListener((obs, oldValue, newValue) -> refresh());
         HBox.setHgrow(searchField, Priority.ALWAYS);
 
@@ -174,6 +174,7 @@ public class ParticipantsPane extends VBox {
                 column("Basketball", Participant::basketballLabel),
                 column("Volleyball", Participant::volleyballLabel),
                 column("Chess", Participant::chessLabel),
+                column("Team", Participant::teamLabel),
                 column("Registered", participant -> participant.registrationDate().toString())
         );
         table.setOnMouseClicked(event -> {

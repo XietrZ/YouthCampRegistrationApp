@@ -26,6 +26,7 @@ public class MainView extends BorderPane {
     private final DashboardPane dashboardPane;
     private final ParticipantsPane participantsPane;
     private final StatisticsPane statisticsPane;
+    private final TeamsPane teamsPane;
     private final SettingsPane settingsPane;
     private final Label headerCampName = new Label();
     private final Label headerPage = new Label();
@@ -45,6 +46,7 @@ public class MainView extends BorderPane {
                 this::refreshAll
         );
         statisticsPane = new StatisticsPane(appContext.statisticsService());
+        teamsPane = new TeamsPane(appContext.teamAssignmentService());
         settingsPane = new SettingsPane(
                 appContext.settingsService(),
                 appContext.backupService(),
@@ -95,6 +97,7 @@ public class MainView extends BorderPane {
                 navButton("Register Participant", this::showRegister),
                 navButton("View Participants", this::showParticipants),
                 navButton("Sports Statistics", this::showStatistics),
+                navButton("Teams", this::showTeams),
                 navButton("Settings", this::showSettings)
         );
         VBox sidebar = new VBox(22, brandRow, nav);
@@ -141,7 +144,8 @@ public class MainView extends BorderPane {
                     refreshAll();
                     Dialogs.info(getScene() == null ? null : getScene().getWindow(),
                             "Registration complete",
-                            saved.fullName() + " was registered as " + saved.participantId() + ".");
+                            saved.fullName() + " was registered as " + saved.participantId()
+                                    + " and assigned to " + saved.teamLabel() + ".");
                 },
                 this::showDashboard
         );
@@ -158,6 +162,11 @@ public class MainView extends BorderPane {
         setPage("Sports Statistics", statisticsPane);
     }
 
+    private void showTeams() {
+        teamsPane.refresh();
+        setPage("Teams", teamsPane);
+    }
+
     private void showSettings() {
         settingsPane.refresh();
         setPage("Settings", settingsPane);
@@ -172,7 +181,7 @@ public class MainView extends BorderPane {
                     showParticipants();
                     Dialogs.info(getScene() == null ? null : getScene().getWindow(),
                             "Participant updated",
-                            saved.fullName() + " was updated.");
+                            saved.fullName() + " was updated and assigned to \n" + saved.teamLabel() + ".");
                 },
                 this::showParticipants
         );
@@ -210,6 +219,7 @@ public class MainView extends BorderPane {
         dashboardPane.refresh();
         participantsPane.refresh();
         statisticsPane.refresh();
+        teamsPane.refresh();
         settingsPane.refresh();
         refreshHeader();
     }

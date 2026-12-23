@@ -15,7 +15,7 @@ public final class CsvWriter {
 
     public static void writeParticipants(Path destination, List<Participant> participants) throws IOException {
         StringBuilder builder = new StringBuilder();
-        builder.append("Participant ID,Full Name,Age,Sex,Contact Number,Basketball,Volleyball,Chess,Registration Date\n");
+        builder.append("Participant ID,Full Name,Age,Sex,Contact Number,Basketball,Volleyball,Chess,Registration Date,Team\n");
         for (Participant participant : participants) {
             builder.append(escape(participant.participantId())).append(',')
                     .append(escape(participant.fullName())).append(',')
@@ -25,7 +25,8 @@ public final class CsvWriter {
                     .append(escape(csvSport(participant.basketball()))).append(',')
                     .append(escape(csvSport(participant.volleyball()))).append(',')
                     .append(escape(csvSport(participant.chess()))).append(',')
-                    .append(participant.registrationDate())
+                    .append(participant.registrationDate()).append(',')
+                    .append(escape(participant.teamName() == null ? "" : participant.teamName()))
                     .append('\n');
         }
         Files.writeString(destination, builder.toString(), StandardCharsets.UTF_8);
