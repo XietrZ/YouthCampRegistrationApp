@@ -1,0 +1,278 @@
+package com.youthcamp.registration.repository;
+
+import com.youthcamp.registration.db.DatabaseManager;
+import com.youthcamp.registration.model.Participant;
+import com.youthcamp.registration.model.Sex;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Types;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class ParticipantRepository {
+
+    private final DatabaseManager databaseManager;
+
+    public ParticipantRepository(DatabaseManager databaseManager) {
+        this.databaseManager = databaseManager;
+    }
+
+    public Participant insert(Participant participant) {
+        String sql = """
+                INSERT INTO participants (
+                    participant_id, full_name, age, sex, contact_number,
+                    basketball, volleyball, chess, registration_date
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """;
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
+            bindWritableFields(statement, participant);
+            statement.executeUpdate();
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return findById(keys.getLong(1)).orElseThrow();
+                }
+            }
+            throw new IllegalStateException("Participant insert did not return a generated id.");
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to save participant.", exception);
+        }
+    }
+
+    public Participant update(Participant participant) {
+        String sql = """
+                UPDATE participants
+                   SET full_name = ?,
+                       age = ?,
+                       sex = ?,
+                       contact_number = ?,
+                       basketball = ?,
+                       volleyball = ?,
+                       chess = ?,
+                       updated_at = datetime('now', 'localtime')
+                 WHERE id = ?
+                """;
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, participant.fullName());
+            statement.setInt(2, participant.age());
+            statement.setString(3, participant.sex().name());
+            statement.setString(4, participant.contactNumber());
+            setNullableBoolean(statement, 5, participant.basketball());
+            setNullableBoolean(statement, 6, participant.volleyball());
+            statement.setInt(7, participant.chess() ? 1 : 0);
+            statement.setLong(8, participant.id());
+            int updated = statement.executeUpdate();
+            if (updated == 0) {
+                throw new IllegalArgumentException("Participant was not found.");
+            }
+            return findById(participant.id()).orElseThrow();
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to update participant.", exception);
+        }
+    }
+
+    public void deleteById(long id) {
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement("DELETE FROM participants WHERE id = ?")) {
+            statement.setLong(1, id);
+            statement.executeUpdate();
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to delete participant.", exception);
+        }
+    }
+
+    public Optional<Participant> findById(long id) {
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement("SELECT * FROM participants WHERE id = ?")) {
+            statement.setLong(1, id);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return Optional.of(map(resultSet));
+                }
+                return Optional.empty();
+            }
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to load participant.", exception);
+        }
+    }
+
+    public List<Participant> findAll() {
+        return query("SELECT * FROM participants ORDER BY registration_date DESC, id DESC");
+    }
+
+    public List<Participant> search(String query) {
+        String sql = """
+                SELECT * FROM participants
+                 WHERE participant_id LIKE ?
+                    OR full_name LIKE ?
+                    OR contact_number LIKE ?
+                    OR sex LIKE ?
+                 ORDER BY full_name COLLATE NOCASE, id
+                """;
+        String pattern = "%" + query.trim() + "%";
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, pattern);
+            statement.setString(2, pattern);
+            statement.setString(3, pattern);
+            statement.setString(4, pattern);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return mapAll(resultSet);
+            }
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to search participants.", exception);
+        }
+    }
+
+    public List<Participant> findRecent(int limit) {
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                     "SELECT * FROM participants ORDER BY id DESC LIMIT ?")) {
+            statement.setInt(1, limit);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return mapAll(resultSet);
+            }
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to load recent participants.", exception);
+        }
+    }
+
+    public int countAll() {
+        return count("SELECT COUNT(*) FROM participants");
+    }
+
+    public int nextSequence() {
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                     "SELECT COALESCE(MAX(id), 0) + 1 FROM participants");
+             ResultSet resultSet = statement.executeQuery()) {
+            resultSet.next();
+            return resultSet.getInt(1);
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to generate the next participant ID.", exception);
+        }
+    }
+
+    public int countBySex(Sex sex) {
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement("SELECT COUNT(*) FROM participants WHERE sex = ?")) {
+            statement.setString(1, sex.name());
+            try (ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                return resultSet.getInt(1);
+            }
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to count participants.", exception);
+        }
+    }
+
+    public int countSport(String column, boolean value) {
+        if (!List.of("basketball", "volleyball", "chess").contains(column)) {
+            throw new IllegalArgumentException("Unsupported sport column.");
+        }
+        String sql = "SELECT COUNT(*) FROM participants WHERE " + column + " = ?";
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, value ? 1 : 0);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                return resultSet.getInt(1);
+            }
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to count sport participation.", exception);
+        }
+    }
+
+    public int countChessBySex(Sex sex, boolean value) {
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                     "SELECT COUNT(*) FROM participants WHERE sex = ? AND chess = ?")) {
+            statement.setString(1, sex.name());
+            statement.setInt(2, value ? 1 : 0);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                return resultSet.getInt(1);
+            }
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to count chess participation.", exception);
+        }
+    }
+
+    private List<Participant> query(String sql) {
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+            return mapAll(resultSet);
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to load participants.", exception);
+        }
+    }
+
+    private int count(String sql) {
+        try (Connection connection = databaseManager.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+            resultSet.next();
+            return resultSet.getInt(1);
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to count participants.", exception);
+        }
+    }
+
+    private void bindWritableFields(PreparedStatement statement, Participant participant) throws SQLException {
+        statement.setString(1, participant.participantId());
+        statement.setString(2, participant.fullName());
+        statement.setInt(3, participant.age());
+        statement.setString(4, participant.sex().name());
+        statement.setString(5, participant.contactNumber());
+        setNullableBoolean(statement, 6, participant.basketball());
+        setNullableBoolean(statement, 7, participant.volleyball());
+        statement.setInt(8, participant.chess() ? 1 : 0);
+        statement.setString(9, participant.registrationDate().toString());
+    }
+
+    private static void setNullableBoolean(PreparedStatement statement, int index, Boolean value) throws SQLException {
+        if (value == null) {
+            statement.setNull(index, Types.INTEGER);
+        } else {
+            statement.setInt(index, value ? 1 : 0);
+        }
+    }
+
+    private static List<Participant> mapAll(ResultSet resultSet) throws SQLException {
+        List<Participant> participants = new ArrayList<>();
+        while (resultSet.next()) {
+            participants.add(map(resultSet));
+        }
+        return participants;
+    }
+
+    private static Participant map(ResultSet resultSet) throws SQLException {
+        return new Participant(
+                resultSet.getLong("id"),
+                resultSet.getString("participant_id"),
+                resultSet.getString("full_name"),
+                resultSet.getInt("age"),
+                Sex.fromDatabase(resultSet.getString("sex")),
+                resultSet.getString("contact_number"),
+                readNullableBoolean(resultSet, "basketball"),
+                readNullableBoolean(resultSet, "volleyball"),
+                resultSet.getInt("chess") == 1,
+                LocalDate.parse(resultSet.getString("registration_date"))
+        );
+    }
+
+    private static Boolean readNullableBoolean(ResultSet resultSet, String column) throws SQLException {
+        int value = resultSet.getInt(column);
+        if (resultSet.wasNull()) {
+            return null;
+        }
+        return value == 1;
+    }
+}

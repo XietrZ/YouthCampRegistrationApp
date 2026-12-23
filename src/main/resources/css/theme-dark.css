@@ -1,0 +1,40 @@
+.root {
+    -yc-canvas: #10161e;
+    -yc-sidebar: #161e29;
+    -yc-sidebar-border: #243140;
+    -yc-surface: #1b2532;
+    -yc-surface-muted: #222d3c;
+    -yc-header: #161e29;
+    -yc-text: #f1f5f9;
+    -yc-text-muted: #94a3b8;
+    -yc-on-accent: #042f2e;
+    -yc-accent: #2dd4bf;
+    -yc-accent-hover: #5eead4;
+    -yc-accent-pressed: #14b8a6;
+    -yc-accent-soft: #134e4a;
+    -yc-accent-text: #99f6e4;
+    -yc-border: #2a3848;
+    -yc-border-strong: #3b4c60;
+    -yc-danger: #e35d5d;
+    -yc-danger-hover: #f97066;
+    -yc-danger-soft: #3f1d1d;
+    -yc-input: #121a24;
+    -yc-input-disabled: #1a2330;
+    -yc-row-hover: #243140;
+    -yc-row-selected: #134e4a;
+    -yc-nav-hover: #222d3c;
+    -yc-nav-active: #134e4a;
+    -yc-nav-active-text: #99f6e4;
+    -yc-progress-track: #2a3848;
+    -yc-scrollbar: #3b4c60;
+    -yc-focus: #115e59;
+}
+
+.card,
+.stat-card,
+.header-bar,
+.dialog-pane,
+.sport-box,
+.settings-card {
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.38), 20, 0.22, 0, 6);
+}
