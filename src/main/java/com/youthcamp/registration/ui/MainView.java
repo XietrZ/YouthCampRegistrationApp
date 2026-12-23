@@ -41,6 +41,7 @@ public class MainView extends BorderPane {
                 appContext.participantService(),
                 appContext.exportService(),
                 appContext.settingsService(),
+                appContext.teamAssignmentService(),
                 appContext.appPaths(),
                 this::openEditor,
                 this::refreshAll

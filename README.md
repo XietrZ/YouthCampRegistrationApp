@@ -30,15 +30,17 @@
 2. Register Participant
 3. View Participants
 4. Search Participants
-5. Edit Participant
-6. Delete Participant
-7. Sports Participation Statistics
-8. Teams
-9. Export Participants to CSV
-10. Database Backup
-11. Database Restore
-12. Application Settings
-13. Light and Dark mode
+5. Filter Participants by team, sport, and show count
+6. Edit Participant
+7. Delete Participant
+8. Sports Participation Statistics
+9. Teams
+10. Export Participants to CSV
+11. Export Participants by Team
+12. Database Backup
+13. Database Restore
+14. Application Settings
+15. Light and Dark mode
 
 ## Participant fields
 
