@@ -10,6 +10,7 @@ import com.youthcamp.registration.model.TeamSummary;
 import com.youthcamp.registration.repository.ParticipantRepository;
 import com.youthcamp.registration.repository.TeamRepository;
 import com.youthcamp.registration.validation.ParticipantValidator;
+import com.youthcamp.registration.validation.ValidationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -23,6 +24,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TeamAssignmentServiceTest {
@@ -127,6 +129,30 @@ class TeamAssignmentServiceTest {
         assertEquals(12, remaining.size());
         assertTrue(remaining.stream().allMatch(participant -> participant.teamId() != null));
         assertSpreadAtMostOne(teamAssignmentService.summaries(), TeamSummary::memberCount);
+    }
+
+    @Test
+    void renameUpdatesTeamAndParticipantLabels() {
+        registerMixedRoster(2);
+        Team team = teamRepository.findAll().getFirst();
+        Team renamed = teamAssignmentService.rename(team.id(), "  Eagles  ");
+
+        assertEquals("Eagles", renamed.name());
+        assertEquals("Eagles", teamRepository.findAll().getFirst().name());
+        assertTrue(participantService.findAll().stream()
+                .filter(participant -> team.id() == participant.teamId())
+                .allMatch(participant -> "Eagles".equals(participant.teamName())));
+    }
+
+    @Test
+    void renameRejectsBlankDuplicateAndReservedNames() {
+        Team first = teamRepository.findAll().get(0);
+        Team second = teamRepository.findAll().get(1);
+
+        assertThrows(ValidationException.class, () -> teamAssignmentService.rename(first.id(), "   "));
+        assertThrows(ValidationException.class, () -> teamAssignmentService.rename(first.id(), second.name()));
+        assertThrows(ValidationException.class, () -> teamAssignmentService.rename(first.id(), "All teams"));
+        assertEquals("Team 1", teamRepository.findAll().getFirst().name());
     }
 
     @Test

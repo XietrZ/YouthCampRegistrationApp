@@ -63,7 +63,7 @@
 
 ## Team assignment
 
-After registration, edit, delete, and startup, participants are automatically assigned across 12 teams. Team names are stored in the database as `Team 1` through `Team 12` so they can be renamed later. Assignment keeps team size and Basketball, Volleyball, and Chess Yes counts as even as possible.
+After registration, edit, delete, and startup, participants are automatically assigned across 12 teams. Team names start as `Team 1` through `Team 12` and can be renamed on the Teams page. Assignment keeps team size and Basketball, Volleyball, and Chess Yes counts as even as possible.
 
 ## Data locations
 

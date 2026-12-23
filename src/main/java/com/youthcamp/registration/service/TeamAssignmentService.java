@@ -1,5 +1,6 @@
 package com.youthcamp.registration.service;
 
+import com.youthcamp.registration.config.AppConstants;
 import com.youthcamp.registration.db.DatabaseManager;
 import com.youthcamp.registration.model.Participant;
 import com.youthcamp.registration.model.Sex;
@@ -7,6 +8,7 @@ import com.youthcamp.registration.model.Team;
 import com.youthcamp.registration.model.TeamSummary;
 import com.youthcamp.registration.repository.ParticipantRepository;
 import com.youthcamp.registration.repository.TeamRepository;
+import com.youthcamp.registration.validation.ValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -14,6 +16,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class TeamAssignmentService {
@@ -75,6 +78,44 @@ public class TeamAssignmentService {
 
     public List<Team> teams() {
         return teamRepository.findAll();
+    }
+
+    public Team rename(long teamId, String name) {
+        String normalized = name == null ? "" : name.trim();
+        List<String> errors = new ArrayList<>();
+        if (normalized.isEmpty()) {
+            errors.add("Team name is required.");
+        } else if (normalized.length() < AppConstants.MIN_NAME_LENGTH
+                || normalized.length() > AppConstants.MAX_NAME_LENGTH) {
+            errors.add("Team name must be between " + AppConstants.MIN_NAME_LENGTH
+                    + " and " + AppConstants.MAX_NAME_LENGTH + " characters.");
+        }
+        if ("all teams".equals(normalized.toLowerCase(Locale.ROOT))) {
+            errors.add("Team name cannot be All teams.");
+        }
+
+        List<Team> teams = teamRepository.findAll();
+        Team current = teams.stream()
+                .filter(team -> team.id() == teamId)
+                .findFirst()
+                .orElse(null);
+        if (current == null) {
+            errors.add("Team was not found.");
+        }
+        boolean duplicate = teams.stream()
+                .anyMatch(team -> team.id() != teamId && team.name().equalsIgnoreCase(normalized));
+        if (duplicate) {
+            errors.add("Another team already uses that name.");
+        }
+        if (!errors.isEmpty()) {
+            throw new ValidationException(errors);
+        }
+        if (current.name().equals(normalized)) {
+            return current;
+        }
+        teamRepository.updateName(teamId, normalized);
+        LOGGER.info("Renamed team {} to {}", current.teamNumber(), normalized);
+        return new Team(current.id(), current.teamNumber(), normalized);
     }
 
     private static int count(List<Participant> members, java.util.function.Predicate<Participant> predicate) {

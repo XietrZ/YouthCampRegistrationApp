@@ -47,7 +47,7 @@ public class MainView extends BorderPane {
                 this::refreshAll
         );
         statisticsPane = new StatisticsPane(appContext.statisticsService());
-        teamsPane = new TeamsPane(appContext.teamAssignmentService());
+        teamsPane = new TeamsPane(appContext.teamAssignmentService(), this::refreshAll);
         settingsPane = new SettingsPane(
                 appContext.settingsService(),
                 appContext.backupService(),

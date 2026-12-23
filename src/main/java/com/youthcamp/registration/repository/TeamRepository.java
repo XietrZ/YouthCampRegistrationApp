@@ -41,4 +41,23 @@ public class TeamRepository {
             return teams;
         }
     }
+
+    public void updateName(long teamId, String name) {
+        try (Connection connection = databaseManager.getConnection()) {
+            updateName(connection, teamId, name);
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Unable to rename team.", exception);
+        }
+    }
+
+    public void updateName(Connection connection, long teamId, String name) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE teams SET name = ? WHERE id = ?")) {
+            statement.setString(1, name);
+            statement.setLong(2, teamId);
+            if (statement.executeUpdate() != 1) {
+                throw new IllegalStateException("Team was not found.");
+            }
+        }
+    }
 }
