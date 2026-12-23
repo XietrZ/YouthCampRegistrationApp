@@ -14,6 +14,10 @@ if errorlevel 1 (
   exit /b 1
 )
 
+if exist "target" (
+  attrib -R "target\*" /S /D >nul 2>nul
+)
+
 mvn clean test package
 if errorlevel 1 (
   echo YouthCampRegistrationApp build failed.

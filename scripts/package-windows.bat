@@ -3,9 +3,9 @@ setlocal EnableExtensions
 cd /d "%~dp0\.."
 
 set "APP_NAME=YouthCampRegistrationApp"
-set "APP_VERSION=1.0.0"
+set "APP_VERSION=1.0.1"
 set "DISPLAY_NAME=Youth Camp Registration"
-set "INSTALLER_NAME=YouthCampRegistrationApp-1.0.0.exe"
+set "INSTALLER_NAME=YouthCampRegistrationApp-1.0.1.exe"
 set "STAGE_DIR=target\jpackage-input"
 set "OUTPUT_DIR=target\installer"
 
@@ -25,7 +25,10 @@ mkdir "%STAGE_DIR%"
 copy /y "target\YouthCampRegistrationApp-%APP_VERSION%.jar" "%STAGE_DIR%\" >nul
 copy /y "target\lib\*.jar" "%STAGE_DIR%\" >nul
 
-if exist "%OUTPUT_DIR%" rmdir /s /q "%OUTPUT_DIR%"
+if exist "%OUTPUT_DIR%" (
+  attrib -R "%OUTPUT_DIR%\*" /S /D >nul 2>nul
+  rmdir /s /q "%OUTPUT_DIR%"
+)
 mkdir "%OUTPUT_DIR%"
 
 jpackage ^
