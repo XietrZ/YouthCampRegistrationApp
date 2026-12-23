@@ -88,7 +88,7 @@ Flyway applies schema migrations on startup.
 | Desktop shortcut | Youth Camp Registration |
 | Window title | Youth Camp Registration |
 
-Build the installer on Windows with JDK 25:
+Build the installer on Windows with JDK 25, Maven 3.9+, and WiX Toolset 3.x. Install steps are in [docs/BUILD.md](docs/BUILD.md).
 
 ```bat
 scripts\package-windows.bat
