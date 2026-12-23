@@ -7,6 +7,7 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DialogPane;
+import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
 
@@ -47,6 +48,9 @@ public final class Dialogs {
         dialog.setOnShown(event -> {
             applyTeamConverter(dialogPane);
             ThemeManager.apply(dialogPane);
+            if (dialogPane.getScene() != null && dialogPane.getScene().getWindow() instanceof Stage stage) {
+                AppIcons.apply(stage);
+            }
         });
         return dialog.showAndWait();
     }
@@ -85,7 +89,12 @@ public final class Dialogs {
         alert.setContentText(content);
         DialogPane dialogPane = alert.getDialogPane();
         ThemeManager.apply(dialogPane);
-        alert.setOnShown(event -> ThemeManager.apply(dialogPane));
+        alert.setOnShown(event -> {
+            ThemeManager.apply(dialogPane);
+            if (dialogPane.getScene() != null && dialogPane.getScene().getWindow() instanceof Stage stage) {
+                AppIcons.apply(stage);
+            }
+        });
         return alert;
     }
 }

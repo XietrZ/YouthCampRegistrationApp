@@ -4,6 +4,7 @@ import com.youthcamp.registration.config.AppConstants;
 import com.youthcamp.registration.config.AppPaths;
 import com.youthcamp.registration.config.LoggingConfig;
 import com.youthcamp.registration.model.ThemeMode;
+import com.youthcamp.registration.ui.AppIcons;
 import com.youthcamp.registration.ui.Dialogs;
 import com.youthcamp.registration.ui.MainView;
 import com.youthcamp.registration.ui.ThemeManager;
@@ -37,6 +38,7 @@ public class YouthCampRegistrationApp extends Application {
             mainView.applyTheme(themeMode);
 
             stage.setTitle(AppConstants.DISPLAY_NAME);
+            AppIcons.apply(stage);
             stage.setMinWidth(1080);
             stage.setMinHeight(700);
             stage.setScene(scene);

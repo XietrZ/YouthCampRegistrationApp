@@ -3,17 +3,23 @@ setlocal EnableExtensions
 cd /d "%~dp0\.."
 
 set "APP_NAME=YouthCampRegistrationApp"
-set "APP_VERSION=1.0.1"
+set "APP_VERSION=1.0.2"
 set "DISPLAY_NAME=Youth Camp Registration"
-set "INSTALLER_NAME=YouthCampRegistrationApp-1.0.1.exe"
+set "INSTALLER_NAME=YouthCampRegistrationApp-1.0.2.exe"
 set "STAGE_DIR=target\jpackage-input"
 set "OUTPUT_DIR=target\installer"
+set "ICON_FILE=packaging\YouthCampRegistrationApp.ico"
 
 echo Packaging %APP_NAME% %APP_VERSION%...
 
 where jpackage >nul 2>nul
 if errorlevel 1 (
   echo jpackage was not found. Install JDK 25 LTS and ensure it is on PATH.
+  exit /b 1
+)
+
+if not exist "%ICON_FILE%" (
+  echo Application icon was not found: %ICON_FILE%
   exit /b 1
 )
 
@@ -42,6 +48,7 @@ jpackage ^
   --main-class com.youthcamp.registration.Launcher ^
   --dest "%OUTPUT_DIR%" ^
   --install-dir "%APP_NAME%" ^
+  --icon "%ICON_FILE%" ^
   --win-dir-chooser ^
   --win-menu ^
   --win-menu-group "%DISPLAY_NAME%" ^

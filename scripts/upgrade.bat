@@ -6,7 +6,7 @@ echo YouthCampRegistrationApp upgrade
 echo Participant records in %%LOCALAPPDATA%%\YouthCampRegistrationApp\ are preserved.
 
 if "%~1"=="" (
-  echo Usage: scripts\upgrade.bat YouthCampRegistrationApp-1.0.1.exe
+  echo Usage: scripts\upgrade.bat YouthCampRegistrationApp-1.0.2.exe
   exit /b 1
 )
 

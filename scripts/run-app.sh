@@ -3,13 +3,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source "$(dirname "$0")/env.sh"
 
-if [[ ! -f target/YouthCampRegistrationApp-1.0.1.jar ]]; then
+if [[ ! -f target/YouthCampRegistrationApp-1.0.2.jar ]]; then
   echo "Build YouthCampRegistrationApp first: mvn clean package"
   exit 1
 fi
 
 MODULE_PATH="$(echo target/lib/javafx-*.jar | tr ' ' ':')"
-CLASSPATH="target/YouthCampRegistrationApp-1.0.1.jar:target/lib/*"
+CLASSPATH="target/YouthCampRegistrationApp-1.0.2.jar:target/lib/*"
 
 echo "Starting Youth Camp Registration..."
 java \
