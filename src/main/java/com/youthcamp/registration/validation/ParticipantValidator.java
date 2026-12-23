@@ -85,7 +85,8 @@ public final class ParticipantValidator {
                 draft.contactNumber() == null ? null : draft.contactNumber().trim(),
                 basketball,
                 volleyball,
-                draft.chess()
+                draft.chess(),
+                draft.teamId()
         );
     }
 }

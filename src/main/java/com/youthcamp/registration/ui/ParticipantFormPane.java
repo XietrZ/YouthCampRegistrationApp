@@ -3,6 +3,7 @@ package com.youthcamp.registration.ui;
 import com.youthcamp.registration.model.Participant;
 import com.youthcamp.registration.model.ParticipantDraft;
 import com.youthcamp.registration.model.Sex;
+import com.youthcamp.registration.model.Team;
 import com.youthcamp.registration.service.ParticipantService;
 import com.youthcamp.registration.validation.ValidationException;
 import javafx.geometry.Insets;
@@ -18,8 +19,10 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.function.Consumer;
 
 public class ParticipantFormPane extends VBox {
@@ -35,6 +38,7 @@ public class ParticipantFormPane extends VBox {
     private final TextField ageField = new TextField();
     private final ComboBox<Sex> sexCombo = new ComboBox<>();
     private final TextField contactField = new TextField();
+    private final ComboBox<Team> teamCombo = new ComboBox<>();
     private final TextField registrationDateField = new TextField();
 
     private final ToggleGroup basketballGroup = new ToggleGroup();
@@ -73,7 +77,7 @@ public class ParticipantFormPane extends VBox {
         VBox header = UiSupport.pageHeader(
                 editMode ? "Edit Participant" : "Register Participant",
                 editMode
-                        ? "Update participant details. Sports questions follow the selected sex."
+                        ? "Update participant details, sports, and assigned team."
                         : "Participant ID and registration date are assigned automatically."
         );
 
@@ -90,6 +94,13 @@ public class ParticipantFormPane extends VBox {
         sexCombo.setMaxWidth(Double.MAX_VALUE);
         sexCombo.setPromptText("Select sex");
         sexCombo.valueProperty().addListener((obs, oldValue, newValue) -> applySportVisibility(newValue));
+
+        teamCombo.setMaxWidth(Double.MAX_VALUE);
+        teamCombo.setPromptText("Select team");
+        teamCombo.setConverter(teamConverter());
+        if (editMode) {
+            teamCombo.getItems().setAll(participantService.teams());
+        }
 
         basketballBox = sportBox("Knows how to play Basketball", basketballYes, basketballNo);
         volleyballBox = sportBox("Knows how to play Volleyball", volleyballYes, volleyballNo);
@@ -118,6 +129,9 @@ public class ParticipantFormPane extends VBox {
         grid.add(labeled("Age", ageField), 0, 2);
         grid.add(labeled("Sex", sexCombo), 1, 2);
         grid.add(labeled("Contact Number", contactField), 0, 3, 2, 1);
+        if (editMode) {
+            grid.add(labeled("Team", teamCombo), 0, 4, 2, 1);
+        }
 
         errorLabel.getStyleClass().add("error-label");
         errorLabel.setWrapText(true);
@@ -190,8 +204,12 @@ public class ParticipantFormPane extends VBox {
             try {
                 age = Integer.parseInt(ageText);
             } catch (NumberFormatException exception) {
-                throw new ValidationException(java.util.List.of("Age must be a whole number."));
+                throw new ValidationException(List.of("Age must be a whole number."));
             }
+        }
+        Long teamId = editMode && teamCombo.getValue() != null ? teamCombo.getValue().id() : null;
+        if (editMode && teamId == null) {
+            throw new ValidationException(List.of("Team is required."));
         }
         return new ParticipantDraft(
                 fullNameField.getText(),
@@ -200,7 +218,8 @@ public class ParticipantFormPane extends VBox {
                 contactField.getText(),
                 selected(basketballGroup),
                 selected(volleyballGroup),
-                selected(chessGroup)
+                selected(chessGroup),
+                teamId
         );
     }
 
@@ -211,6 +230,10 @@ public class ParticipantFormPane extends VBox {
         sexCombo.setValue(participant.sex());
         contactField.setText(participant.contactNumber());
         registrationDateField.setText(participant.registrationDate().toString());
+        teamCombo.getItems().stream()
+                .filter(team -> participant.teamId() != null && team.id() == participant.teamId())
+                .findFirst()
+                .ifPresent(teamCombo::setValue);
         select(basketballGroup, basketballYes, basketballNo, participant.basketball());
         select(volleyballGroup, volleyballYes, volleyballNo, participant.volleyball());
         select(chessGroup, chessYes, chessNo, participant.chess());
@@ -301,6 +324,23 @@ public class ParticipantFormPane extends VBox {
         if (field instanceof TextField textField) {
             textField.setMaxWidth(Double.MAX_VALUE);
         }
+        if (field instanceof ComboBox<?> comboBox) {
+            comboBox.setMaxWidth(Double.MAX_VALUE);
+        }
         return box;
+    }
+
+    private static StringConverter<Team> teamConverter() {
+        return new StringConverter<>() {
+            @Override
+            public String toString(Team team) {
+                return team == null ? "" : team.name();
+            }
+
+            @Override
+            public Team fromString(String string) {
+                return null;
+            }
+        };
     }
 }

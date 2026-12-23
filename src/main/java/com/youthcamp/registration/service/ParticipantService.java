@@ -4,8 +4,10 @@ import com.youthcamp.registration.config.AppConstants;
 import com.youthcamp.registration.db.DatabaseManager;
 import com.youthcamp.registration.model.Participant;
 import com.youthcamp.registration.model.ParticipantDraft;
+import com.youthcamp.registration.model.Team;
 import com.youthcamp.registration.repository.ParticipantRepository;
 import com.youthcamp.registration.validation.ParticipantValidator;
+import com.youthcamp.registration.validation.ValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -67,6 +69,7 @@ public class ParticipantService {
         return databaseManager.inTransaction(connection -> {
             Participant existing = participantRepository.findById(connection, id)
                     .orElseThrow(() -> new IllegalArgumentException("Participant was not found."));
+            Team team = resolveTeam(normalized.teamId() == null ? existing.teamId() : normalized.teamId());
             Participant updated = new Participant(
                     existing.id(),
                     existing.participantId(),
@@ -78,13 +81,12 @@ public class ParticipantService {
                     normalized.volleyball(),
                     normalized.chess(),
                     existing.registrationDate(),
-                    existing.teamId(),
-                    existing.teamName()
+                    team == null ? existing.teamId() : team.id(),
+                    team == null ? existing.teamName() : team.name()
             );
             participantRepository.update(connection, updated);
-            teamAssignmentService.rebalance(connection);
             Participant saved = participantRepository.findById(connection, id).orElseThrow();
-            LOGGER.info("Updated participant {}", saved.participantId());
+            LOGGER.info("Updated participant {} on {}", saved.participantId(), saved.teamLabel());
             return saved;
         });
     }
@@ -116,8 +118,22 @@ public class ParticipantService {
                 .orElseThrow(() -> new IllegalArgumentException("Participant was not found."));
     }
 
+    public List<Team> teams() {
+        return teamAssignmentService.teams();
+    }
+
     String nextParticipantId() {
         return nextParticipantId(participantRepository.nextSequence());
+    }
+
+    private Team resolveTeam(Long teamId) {
+        if (teamId == null) {
+            return null;
+        }
+        return teamAssignmentService.teams().stream()
+                .filter(team -> team.id() == teamId)
+                .findFirst()
+                .orElseThrow(() -> new ValidationException(List.of("Selected team was not found.")));
     }
 
     private static String nextParticipantId(int sequence) {

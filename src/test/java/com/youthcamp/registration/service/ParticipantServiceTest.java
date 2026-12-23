@@ -102,9 +102,47 @@ class ParticipantServiceTest {
         assertEquals(16, updated.age());
         assertEquals(saved.participantId(), updated.participantId());
         assertEquals(saved.registrationDate(), updated.registrationDate());
+        assertEquals(saved.teamId(), updated.teamId());
 
         participantService.delete(saved.id());
         assertTrue(participantService.findAll().isEmpty());
+    }
+
+    @Test
+    void updateCanMoveParticipantToAnotherTeam() {
+        Participant first = participantService.register(
+                new ParticipantDraft("Juan Dela Cruz", 15, Sex.MALE, "09171234567", true, null, false));
+        participantService.register(
+                new ParticipantDraft("Maria Santos", 12, Sex.FEMALE, "09181234567", null, true, true));
+        long targetTeamId = participantService.teams().stream()
+                .filter(team -> first.teamId() == null || team.id() != first.teamId())
+                .findFirst()
+                .orElseThrow()
+                .id();
+
+        Participant updated = participantService.update(first.id(), new ParticipantDraft(
+                first.fullName(),
+                first.age(),
+                first.sex(),
+                first.contactNumber(),
+                first.basketball(),
+                first.volleyball(),
+                first.chess(),
+                targetTeamId
+        ));
+
+        assertEquals(targetTeamId, updated.teamId());
+        assertEquals(targetTeamId, participantService.requireById(first.id()).teamId());
+        assertThrows(ValidationException.class, () -> participantService.update(first.id(), new ParticipantDraft(
+                first.fullName(),
+                first.age(),
+                first.sex(),
+                first.contactNumber(),
+                first.basketball(),
+                first.volleyball(),
+                first.chess(),
+                999L
+        )));
     }
 
     @Test

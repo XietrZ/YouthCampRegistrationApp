@@ -73,6 +73,7 @@ public class ParticipantRepository {
                        basketball = ?,
                        volleyball = ?,
                        chess = ?,
+                       team_id = ?,
                        updated_at = datetime('now', 'localtime')
                  WHERE id = ?
                 """;
@@ -84,7 +85,12 @@ public class ParticipantRepository {
             setNullableBoolean(statement, 5, participant.basketball());
             setNullableBoolean(statement, 6, participant.volleyball());
             statement.setInt(7, participant.chess() ? 1 : 0);
-            statement.setLong(8, participant.id());
+            if (participant.teamId() == null) {
+                statement.setNull(8, Types.INTEGER);
+            } else {
+                statement.setLong(8, participant.teamId());
+            }
+            statement.setLong(9, participant.id());
             int updated = statement.executeUpdate();
             if (updated == 0) {
                 throw new IllegalArgumentException("Participant was not found.");

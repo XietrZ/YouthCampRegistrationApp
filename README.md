@@ -31,7 +31,7 @@
 3. View Participants
 4. Search Participants
 5. Filter Participants by team, sport, and show count
-6. Edit Participant
+6. Edit Participant, including assigned team
 7. Delete Participant
 8. Sports Participation Statistics
 9. Teams
@@ -63,7 +63,7 @@
 
 ## Team assignment
 
-After registration, edit, delete, and startup, participants are automatically assigned across 12 teams. Team names start as `Team 1` through `Team 12` and can be renamed on the Teams page. Assignment keeps team size and Basketball, Volleyball, and Chess Yes counts as even as possible.
+After registration, delete, and startup, participants are automatically assigned across 12 teams. When editing a participant, the assigned team can be changed and that choice is kept. Team names start as `Team 1` through `Team 12` and can be renamed on the Teams page. Automatic assignment keeps team size and Basketball, Volleyball, and Chess Yes counts as even as possible.
 
 ## Data locations
 
