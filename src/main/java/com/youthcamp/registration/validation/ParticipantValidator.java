@@ -56,6 +56,10 @@ public final class ParticipantValidator {
             errors.add("Chess participation is required for every participant.");
         }
 
+        if (draft.broughtRice() == null) {
+            errors.add("Brought rice is required for every participant.");
+        }
+
         if (draft.sex() == Sex.MALE) {
             if (draft.basketball() == null) {
                 errors.add("Basketball participation is required for male participants.");
@@ -86,6 +90,7 @@ public final class ParticipantValidator {
                 basketball,
                 volleyball,
                 draft.chess(),
+                draft.broughtRice(),
                 draft.teamId()
         );
     }

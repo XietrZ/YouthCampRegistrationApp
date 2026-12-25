@@ -55,6 +55,10 @@ public class ParticipantFormPane extends VBox {
     private final RadioButton chessYes = radio("Yes", chessGroup);
     private final RadioButton chessNo = radio("No", chessGroup);
 
+    private final ToggleGroup broughtRiceGroup = new ToggleGroup();
+    private final RadioButton broughtRiceYes = radio("Yes", broughtRiceGroup);
+    private final RadioButton broughtRiceNo = radio("No", broughtRiceGroup);
+
     private final Label errorLabel = new Label();
     private final VBox errorBanner = new VBox(errorLabel);
 
@@ -105,13 +109,16 @@ public class ParticipantFormPane extends VBox {
         basketballBox = sportBox("Knows how to play Basketball", basketballYes, basketballNo);
         volleyballBox = sportBox("Knows how to play Volleyball", volleyballYes, volleyballNo);
         VBox chessBox = sportBox("Knows how to play Chess", chessYes, chessNo);
-        HBox sportsRow = new HBox(12, basketballBox, volleyballBox, chessBox);
+        VBox broughtRiceBox = sportBox("Brought rice", broughtRiceYes, broughtRiceNo);
+        HBox sportsRow = new HBox(12, basketballBox, volleyballBox, chessBox, broughtRiceBox);
         HBox.setHgrow(basketballBox, Priority.ALWAYS);
         HBox.setHgrow(volleyballBox, Priority.ALWAYS);
         HBox.setHgrow(chessBox, Priority.ALWAYS);
+        HBox.setHgrow(broughtRiceBox, Priority.ALWAYS);
         basketballBox.setMaxWidth(Double.MAX_VALUE);
         volleyballBox.setMaxWidth(Double.MAX_VALUE);
         chessBox.setMaxWidth(Double.MAX_VALUE);
+        broughtRiceBox.setMaxWidth(Double.MAX_VALUE);
 
         GridPane grid = new GridPane();
         grid.setHgap(16);
@@ -161,7 +168,7 @@ public class ParticipantFormPane extends VBox {
         detailsTitle.getStyleClass().add("section-title");
         Label sportsTitle = new Label("Sports participation");
         sportsTitle.getStyleClass().add("section-title");
-        Label sportsHint = new Label("Basketball is asked for male participants. Volleyball is asked for female participants. Chess is asked for everyone.");
+        Label sportsHint = new Label("Basketball is asked for male participants. Volleyball is asked for female participants. Chess and Brought rice are asked for everyone.");
         sportsHint.getStyleClass().add("helper-line");
         sportsHint.setWrapText(true);
 
@@ -219,6 +226,7 @@ public class ParticipantFormPane extends VBox {
                 selected(basketballGroup),
                 selected(volleyballGroup),
                 selected(chessGroup),
+                selected(broughtRiceGroup),
                 teamId
         );
     }
@@ -237,6 +245,7 @@ public class ParticipantFormPane extends VBox {
         select(basketballGroup, basketballYes, basketballNo, participant.basketball());
         select(volleyballGroup, volleyballYes, volleyballNo, participant.volleyball());
         select(chessGroup, chessYes, chessNo, participant.chess());
+        select(broughtRiceGroup, broughtRiceYes, broughtRiceNo, participant.broughtRice());
         applySportVisibility(participant.sex());
     }
 
@@ -250,6 +259,7 @@ public class ParticipantFormPane extends VBox {
         basketballGroup.selectToggle(null);
         volleyballGroup.selectToggle(null);
         chessGroup.selectToggle(null);
+        broughtRiceGroup.selectToggle(null);
         hideError();
         applySportVisibility(null);
     }

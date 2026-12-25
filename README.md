@@ -19,7 +19,7 @@
 | --- | --- |
 | Group ID | `com.youthcamp` |
 | Artifact ID | `youth-camp-registration-app` |
-| Version | `1.0.0` |
+| Version | `1.0.3` |
 | Base package | `com.youthcamp.registration` |
 | Application class | `com.youthcamp.registration.YouthCampRegistrationApp` |
 | Packaging launcher | `com.youthcamp.registration.Launcher` |
@@ -52,8 +52,9 @@
 6. Knows How to Play Basketball (Male only)
 7. Knows How to Play Volleyball (Female only)
 8. Knows How to Play Chess (Everyone)
-9. Registration Date (automatic)
-10. Assigned Team (`Team 1` through `Team 12`)
+9. Brought Rice (Yes / No)
+10. Registration Date (automatic)
+11. Assigned Team (`Team 1` through `Team 12`)
 
 ## Sports rules
 
@@ -82,7 +83,7 @@ Flyway applies schema migrations on startup.
 | Item | Value |
 | --- | --- |
 | Application name | `YouthCampRegistrationApp` |
-| Installer filename | `YouthCampRegistrationApp-1.0.0.exe` |
+| Installer filename | `YouthCampRegistrationApp-1.0.3.exe` |
 | Installation directory | `C:\Program Files\YouthCampRegistrationApp\` |
 | Start Menu shortcut | Youth Camp Registration |
 | Desktop shortcut | Youth Camp Registration |

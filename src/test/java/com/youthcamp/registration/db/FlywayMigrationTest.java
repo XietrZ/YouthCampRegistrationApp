@@ -28,6 +28,10 @@ class FlywayMigrationTest {
             assertTrue(tables.next());
         }
         try (Connection connection = databaseManager.getConnection();
+             ResultSet columns = connection.getMetaData().getColumns(null, null, "participants", "brought_rice")) {
+            assertTrue(columns.next());
+        }
+        try (Connection connection = databaseManager.getConnection();
              ResultSet history = connection.createStatement().executeQuery(
                      "SELECT version FROM flyway_schema_history WHERE success = 1")) {
             assertTrue(history.next());

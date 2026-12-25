@@ -13,6 +13,7 @@ public record Participant(
         Boolean basketball,
         Boolean volleyball,
         Boolean chess,
+        Boolean broughtRice,
         LocalDate registrationDate,
         Long teamId,
         String teamName
@@ -23,6 +24,7 @@ public record Participant(
         Objects.requireNonNull(sex, "sex");
         Objects.requireNonNull(contactNumber, "contactNumber");
         Objects.requireNonNull(chess, "chess");
+        Objects.requireNonNull(broughtRice, "broughtRice");
         Objects.requireNonNull(registrationDate, "registrationDate");
     }
 
@@ -36,6 +38,10 @@ public record Participant(
 
     public String chessLabel() {
         return sportLabel(chess);
+    }
+
+    public String broughtRiceLabel() {
+        return sportLabel(broughtRice);
     }
 
     public String teamLabel() {

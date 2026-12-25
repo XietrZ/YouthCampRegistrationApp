@@ -7,7 +7,7 @@ Install these tools on the Windows PC that builds the installer. The camp PC tha
 - JDK 25 LTS with `jpackage`
 - Maven 3.9+
 - WiX Toolset 3.x
-- Windows 10/11 x64 to produce `YouthCampRegistrationApp-1.0.0.exe`
+- Windows 10/11 x64 to produce `YouthCampRegistrationApp-1.0.3.exe`
 
 Use an administrator account for the installs below.
 
@@ -111,7 +111,7 @@ mvn clean test package
 
 `mvn package` writes:
 
-- `target\YouthCampRegistrationApp-1.0.0.jar`
+- `target\YouthCampRegistrationApp-1.0.3.jar`
 - `target\lib\` runtime dependencies, including JavaFX and SQLite natives
 
 ## Run from source
@@ -138,7 +138,7 @@ The script:
 
 1. Builds and tests the Maven project
 2. Stages the application JAR and libraries
-3. Invokes `jpackage` to create `YouthCampRegistrationApp-1.0.0.exe`
+3. Invokes `jpackage` to create `YouthCampRegistrationApp-1.0.3.exe`
 4. Installs to `C:\Program Files\YouthCampRegistrationApp\`
 5. Creates Start Menu and Desktop shortcuts named **Youth Camp Registration**
 

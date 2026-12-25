@@ -15,14 +15,14 @@ The installer replaces program files only. It does not delete `%LOCALAPPDATA%\Yo
 
 1. Close Youth Camp Registration.
 2. Optional: copy `%LOCALAPPDATA%\YouthCampRegistrationApp\data\youthcamp.db` or use **Settings → Backup Database**.
-3. Run the new installer, for example `YouthCampRegistrationApp-1.0.0.exe`.
+3. Run the new installer, for example `YouthCampRegistrationApp-1.0.3.exe`.
 4. Start **Youth Camp Registration** from the Start Menu or Desktop shortcut.
 5. Flyway applies any pending schema migrations automatically.
 
 You can also run:
 
 ```bat
-scripts\upgrade.bat YouthCampRegistrationApp-1.0.0.exe
+scripts\upgrade.bat YouthCampRegistrationApp-1.0.3.exe
 ```
 
 ## Restore after a failed upgrade

@@ -40,8 +40,8 @@ public class ParticipantRepository {
         String sql = """
                 INSERT INTO participants (
                     participant_id, full_name, age, sex, contact_number,
-                    basketball, volleyball, chess, registration_date
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    basketball, volleyball, chess, brought_rice, registration_date
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
         try (PreparedStatement statement = connection.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
             bindWritableFields(statement, participant);
@@ -73,6 +73,7 @@ public class ParticipantRepository {
                        basketball = ?,
                        volleyball = ?,
                        chess = ?,
+                       brought_rice = ?,
                        team_id = ?,
                        updated_at = datetime('now', 'localtime')
                  WHERE id = ?
@@ -85,12 +86,13 @@ public class ParticipantRepository {
             setNullableBoolean(statement, 5, participant.basketball());
             setNullableBoolean(statement, 6, participant.volleyball());
             statement.setInt(7, participant.chess() ? 1 : 0);
+            statement.setInt(8, participant.broughtRice() ? 1 : 0);
             if (participant.teamId() == null) {
-                statement.setNull(8, Types.INTEGER);
+                statement.setNull(9, Types.INTEGER);
             } else {
-                statement.setLong(8, participant.teamId());
+                statement.setLong(9, participant.teamId());
             }
-            statement.setLong(9, participant.id());
+            statement.setLong(10, participant.id());
             int updated = statement.executeUpdate();
             if (updated == 0) {
                 throw new IllegalArgumentException("Participant was not found.");
@@ -312,7 +314,8 @@ public class ParticipantRepository {
         setNullableBoolean(statement, 6, participant.basketball());
         setNullableBoolean(statement, 7, participant.volleyball());
         statement.setInt(8, participant.chess() ? 1 : 0);
-        statement.setString(9, participant.registrationDate().toString());
+        statement.setInt(9, participant.broughtRice() ? 1 : 0);
+        statement.setString(10, participant.registrationDate().toString());
     }
 
     private static void setNullableBoolean(PreparedStatement statement, int index, Boolean value) throws SQLException {
@@ -344,6 +347,7 @@ public class ParticipantRepository {
                 readNullableBoolean(resultSet, "basketball"),
                 readNullableBoolean(resultSet, "volleyball"),
                 resultSet.getInt("chess") == 1,
+                resultSet.getInt("brought_rice") == 1,
                 LocalDate.parse(resultSet.getString("registration_date")),
                 assignedTeamId,
                 resultSet.getString("team_name")

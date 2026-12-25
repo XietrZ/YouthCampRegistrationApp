@@ -61,6 +61,7 @@ class ParticipantServiceTest {
         assertEquals(Boolean.TRUE, saved.basketball());
         assertNull(saved.volleyball());
         assertEquals(Boolean.FALSE, saved.chess());
+        assertEquals(Boolean.FALSE, saved.broughtRice());
         assertNotNull(saved.teamId());
         assertTrue(saved.teamName().startsWith("Team "));
 
@@ -128,6 +129,7 @@ class ParticipantServiceTest {
                 first.basketball(),
                 first.volleyball(),
                 first.chess(),
+                first.broughtRice(),
                 targetTeamId
         ));
 
@@ -141,8 +143,22 @@ class ParticipantServiceTest {
                 first.basketball(),
                 first.volleyball(),
                 first.chess(),
+                first.broughtRice(),
                 999L
         )));
+    }
+
+    @Test
+    void storesBroughtRiceYesAndNo() {
+        Participant withRice = participantService.register(new ParticipantDraft(
+                "Juan Dela Cruz", 15, Sex.MALE, "09171234567", true, null, false, true, null));
+        Participant withoutRice = participantService.register(new ParticipantDraft(
+                "Maria Santos", 12, Sex.FEMALE, "09181234567", null, true, true, false, null));
+
+        assertEquals(Boolean.TRUE, withRice.broughtRice());
+        assertEquals("Yes", withRice.broughtRiceLabel());
+        assertEquals(Boolean.FALSE, withoutRice.broughtRice());
+        assertEquals("No", withoutRice.broughtRiceLabel());
     }
 
     @Test

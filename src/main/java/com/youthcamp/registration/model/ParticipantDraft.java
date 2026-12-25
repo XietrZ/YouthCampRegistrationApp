@@ -8,6 +8,7 @@ public record ParticipantDraft(
         Boolean basketball,
         Boolean volleyball,
         Boolean chess,
+        Boolean broughtRice,
         Long teamId
 ) {
     public ParticipantDraft(
@@ -19,7 +20,20 @@ public record ParticipantDraft(
             Boolean volleyball,
             Boolean chess
     ) {
-        this(fullName, age, sex, contactNumber, basketball, volleyball, chess, null);
+        this(fullName, age, sex, contactNumber, basketball, volleyball, chess, false, null);
+    }
+
+    public ParticipantDraft(
+            String fullName,
+            Integer age,
+            Sex sex,
+            String contactNumber,
+            Boolean basketball,
+            Boolean volleyball,
+            Boolean chess,
+            Long teamId
+    ) {
+        this(fullName, age, sex, contactNumber, basketball, volleyball, chess, false, teamId);
     }
 
     public static ParticipantDraft from(Participant participant) {
@@ -31,6 +45,7 @@ public record ParticipantDraft(
                 participant.basketball(),
                 participant.volleyball(),
                 participant.chess(),
+                participant.broughtRice(),
                 participant.teamId()
         );
     }

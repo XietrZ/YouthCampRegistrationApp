@@ -51,6 +51,7 @@ public class ParticipantService {
                     normalized.basketball(),
                     normalized.volleyball(),
                     normalized.chess(),
+                    normalized.broughtRice(),
                     LocalDate.now(),
                     null,
                     null
@@ -80,6 +81,7 @@ public class ParticipantService {
                     normalized.basketball(),
                     normalized.volleyball(),
                     normalized.chess(),
+                    normalized.broughtRice(),
                     existing.registrationDate(),
                     team == null ? existing.teamId() : team.id(),
                     team == null ? existing.teamName() : team.name()

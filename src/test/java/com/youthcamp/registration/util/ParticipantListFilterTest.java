@@ -49,6 +49,7 @@ class ParticipantListFilterTest {
                 basketball,
                 volleyball,
                 chess,
+                false,
                 LocalDate.of(2026, 12, 23),
                 id,
                 teamName

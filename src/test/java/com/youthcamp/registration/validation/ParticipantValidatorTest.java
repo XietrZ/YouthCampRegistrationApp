@@ -49,6 +49,14 @@ class ParticipantValidatorTest {
     }
 
     @Test
+    void requiresBroughtRiceForEveryone() {
+        ParticipantDraft draft = new ParticipantDraft(
+                "Juan Dela Cruz", 14, Sex.MALE, "09171234567", true, null, true, null, null);
+        List<String> errors = validator.collectErrors(draft);
+        assertTrue(errors.stream().anyMatch(error -> error.toLowerCase().contains("brought rice")));
+    }
+
+    @Test
     void normalizeClearsNonApplicableSports() {
         ParticipantDraft male = validator.normalize(
                 new ParticipantDraft("Juan Dela Cruz", 14, Sex.MALE, "09171234567", true, true, false));

@@ -4,7 +4,7 @@ public final class AppConstants {
 
     public static final String APPLICATION_NAME = "YouthCampRegistrationApp";
     public static final String DISPLAY_NAME = "Youth Camp Registration";
-    public static final String VERSION = "1.0.2";
+    public static final String VERSION = "1.0.3";
     public static final String DATABASE_FILE_NAME = "youthcamp.db";
     public static final String PARTICIPANT_ID_PREFIX = "YC-";
     public static final int MIN_AGE = 5;

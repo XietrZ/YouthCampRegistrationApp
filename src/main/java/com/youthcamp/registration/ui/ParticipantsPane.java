@@ -320,6 +320,7 @@ public class ParticipantsPane extends VBox {
                 sportColumn("Basketball", Participant::basketballLabel, basketballFilter, 140),
                 sportColumn("Volleyball", Participant::volleyballLabel, volleyballFilter, 140),
                 sportColumn("Chess", Participant::chessLabel, chessFilter, 100),
+                column("Brought rice", Participant::broughtRiceLabel, 130),
                 column("Team", Participant::teamLabel, 110),
                 column("Registered", participant -> participant.registrationDate().toString(), 120)
         );

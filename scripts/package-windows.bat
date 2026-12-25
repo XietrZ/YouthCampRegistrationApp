@@ -3,9 +3,9 @@ setlocal EnableExtensions
 cd /d "%~dp0\.."
 
 set "APP_NAME=YouthCampRegistrationApp"
-set "APP_VERSION=1.0.2"
+set "APP_VERSION=1.0.3"
 set "DISPLAY_NAME=Youth Camp Registration"
-set "INSTALLER_NAME=YouthCampRegistrationApp-1.0.2.exe"
+set "INSTALLER_NAME=YouthCampRegistrationApp-1.0.3.exe"
 set "STAGE_DIR=target\jpackage-input"
 set "OUTPUT_DIR=target\installer"
 set "ICON_FILE=packaging\YouthCampRegistrationApp.ico"

@@ -58,8 +58,8 @@ class BackupAndExportTest {
         Path csv = tempDir.resolve("participants.csv");
         CsvWriter.writeParticipants(csv, participantService.findAll());
         String content = Files.readString(csv);
-        assertTrue(content.startsWith("Participant ID,Full Name,Age,Sex,Contact Number,Basketball,Volleyball,Chess,Registration Date,Team"));
-        assertTrue(content.contains("YC-000001,Juan Dela Cruz,15,Male,09171234567,Yes,,No,"));
+        assertTrue(content.startsWith("Participant ID,Full Name,Age,Sex,Contact Number,Basketball,Volleyball,Chess,Brought Rice,Registration Date,Team"));
+        assertTrue(content.contains("YC-000001,Juan Dela Cruz,15,Male,09171234567,Yes,,No,No,"));
         assertTrue(content.contains("Team "));
     }
 
